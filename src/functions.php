@@ -15,6 +15,13 @@ if (!function_exists('lingo')) {
             \Leaf\Config::singleton('lingo', function () {
                 return new \Leaf\Lingo();
             });
+
+            // a locale forced for one visitor must not stick to the worker
+            if (\defined('LEAF_WORKER') && \LEAF_WORKER && \method_exists('Leaf\App', 'onWorkerRequest')) {
+                \Leaf\App::onWorkerRequest(function () {
+                    \Leaf\Config::get('lingo')->overrideCurrentLocale(null);
+                });
+            }
         }
 
         $instance = \Leaf\Config::get('lingo');
